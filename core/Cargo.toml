@@ -1,0 +1,12 @@
+[package]
+name = "conchiglia-gba-core"
+description = "The parts of Conchiglia GBA that do not depend on the console"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "gba_core"
+
+[dev-dependencies]

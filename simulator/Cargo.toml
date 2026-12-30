@@ -1,0 +1,11 @@
+[package]
+name = "conchiglia-gba-simulator"
+description = "Runs the hypervisor on a computer, on a model of the processor of the DS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+conchiglia-gba-core = { path = "../core" }

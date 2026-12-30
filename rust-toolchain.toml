@@ -1,0 +1,4 @@
+[toolchain]
+# Fixed, because `-Z build-std` depends on parts of the compiler that change.
+channel = "nightly-2026-12-24"
+components = ["rust-src", "rustfmt", "clippy"]

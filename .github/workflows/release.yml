@@ -1,0 +1,82 @@
+# Checks and builds the program. A tag such as v1.0.0 also prepares a release with it, as a
+# draft to check and publish by hand.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:20260610
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # The program for the ARM7 depends on details of these: see build.sh.
+      - name: Check that the tools are those verified
+        run: |
+          dkp-pacman -Q $(cut -d' ' -f1 tests/versions.txt) | diff tests/versions.txt - || {
+            echo "::error::The versions of devkitPro are not those in tests/versions.txt"
+            exit 1
+          }
+      - name: Install what the build needs
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential curl git python3
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - run: rustup toolchain install
+      - name: Check that the tag is the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo pkgid -p conchiglia-gba-core | sed 's/.*[#@]//')
+          [ "v$version" = "$GITHUB_REF_NAME" ] || {
+            echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml has $version"
+            exit 1
+          }
+      - run: cargo test --locked
+      - run: ./build.sh trace
+      - run: tests/games.sh
+      - run: tests/simulator.sh
+      # The one to keep has no log.
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: conchiglia-gba
+          path: build/conchiglia-gba.nds
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: conchiglia-gba
+          path: dist
+      - name: Prepare the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: |
+            Copy `conchiglia-gba.nds` to the card, and follow the
+            [installation](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/README.md#installation).
+        run: |
+          cd dist
+          test -f conchiglia-gba.nds
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "Conchiglia GBA ${GITHUB_REF_NAME#v}" \
+            --notes "$NOTES" --generate-notes -- *

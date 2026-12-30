@@ -1,0 +1,23 @@
+[package]
+name = "conchiglia-gba-arm7"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "gba_arm7"
+crate-type = ["staticlib"]
+# There is nothing here that a computer can run: the tests are in `core`.
+test = false
+doctest = false
+bench = false
+
+[features]
+# Writes a log that emulators show, and takes orders from the tests.
+trace = []
+# Writes to the card where the time goes: see docs/TESTING.md.
+measure = []
+
+[dependencies]
+conchiglia-gba-core = { path = "../core" }

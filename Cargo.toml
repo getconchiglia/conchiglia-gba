@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["core", "loader", "hypervisor", "arm7", "games", "simulator"]
+# The others only build for the console: see build.sh.
+default-members = ["core"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/getconchiglia/conchiglia-gba"
+
+[profile.release]
+panic = "abort"
+lto = "fat"
+codegen-units = 1
+opt-level = "s"
+# The messages of the program must not tell the folders of the computer that built it.
+trim-paths = "all"
+
+# What answers the game has to be fast.
+[profile.release.package.conchiglia-gba-hypervisor]
+opt-level = 3
+
+[profile.release.package.conchiglia-gba-core]
+opt-level = 3

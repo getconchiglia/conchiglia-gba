@@ -1,0 +1,32 @@
+[package]
+name = "conchiglia-gba-games"
+description = "Small games of the GBA that check the hypervisor from the inside"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "gba_games"
+crate-type = ["staticlib"]
+test = false
+doctest = false
+bench = false
+
+[features]
+# For a console: everything, and at the end a green or a red screen.
+console = []
+# How long things take: see src/speed.rs.
+speed = []
+# Only the instructions that melonDS gets wrong: see src/forms.rs.
+forms = []
+# Longer than the memory: see src/long.rs.
+long = []
+# Keeps something: see src/saves.rs.
+sram = []
+flash = []
+eeprom = []
+# Runs away, for the picture that follows.
+lost = []
+# Leaves right after it has written something.
+leave = []
